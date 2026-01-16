@@ -57,3 +57,6 @@ Dashboard:
 
 ## Nota de privacidad
 Este repo está preparado para GitHub: no incluye zips/logs generados ni IPs reales en `targets.json`.
+
+## Demo / Release
+- Release v1.0.0: https://github.com/jhojanguzmanh/SecurityBaseline-WindowsLab/releases/tag/v1.0.0
