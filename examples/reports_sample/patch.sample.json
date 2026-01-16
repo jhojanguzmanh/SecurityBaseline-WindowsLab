@@ -1,0 +1,26 @@
+[
+  {
+    "machine": "LAB-SRV-01",
+    "lastHotfixId": "KB5020374",
+    "lastPatchDate": "/Date(1667602800000)/",
+    "pendingUpdatesCount": 6,
+    "rebootRequired": false,
+    "start_time": "2026-01-15T23:58:37.0190880+01:00",
+    "end_time": "2026-01-15T23:59:11.2110060+01:00",
+    "PSComputerName": "192.168.56.XX",
+    "RunspaceId": "a8f0d895-738c-4f44-86bd-26d34ecca1d0",
+    "PSShowComputerName": true
+  },
+  {
+    "machine": "LAB-SRV-02",
+    "lastHotfixId": "KB5020374",
+    "lastPatchDate": "/Date(1667602800000)/",
+    "pendingUpdatesCount": 8,
+    "rebootRequired": false,
+    "start_time": "2026-01-15T23:59:16.6904148+01:00",
+    "end_time": "2026-01-15T23:59:28.2630978+01:00",
+    "PSComputerName": "192.168.56.YY",
+    "RunspaceId": "63911600-860e-4489-a7c8-24d01a623dec",
+    "PSShowComputerName": true
+  }
+]

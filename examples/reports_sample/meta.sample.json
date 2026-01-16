@@ -1,0 +1,26 @@
+{
+  "runId": "20260115-235823",
+  "generatedAt": "2026-01-15T23:59:28.6946095+01:00",
+  "sourceFiles": {
+    "complianceCsv": "compliance-20260115-235823.csv",
+    "complianceJson": "compliance-20260115-235823.json",
+    "patchCsv": "patch-status-20260115-235928.csv",
+    "patchJson": "patch-status-20260115-235928.json"
+  },
+  "summary": {
+    "compliancePct": 100,
+    "ok": 14,
+    "fail": 0,
+    "total": 14,
+    "machines": [
+      "LAB-SRV-01",
+      "LAB-SRV-02"
+    ],
+    "controlsCount": 7,
+    "patch": {
+      "rebootPendingMachines": 0,
+      "pendingUpdatesTotal": 14,
+      "maxPatchAgeDays": 1168
+    }
+  }
+}

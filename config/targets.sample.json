@@ -1,0 +1,7 @@
+{
+  "ManagementAllowedCIDR": "192.168.56.1/32",
+  "Targets": [
+    { "Name": "LAB-SRV-01", "ComputerName": "192.168.56.XX" },
+    { "Name": "LAB-SRV-02", "ComputerName": "192.168.56.YY" }
+  ]
+}

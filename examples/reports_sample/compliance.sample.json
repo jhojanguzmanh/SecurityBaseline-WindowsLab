@@ -1,0 +1,142 @@
+[
+  {
+    "machine": "LAB-SRV-01",
+    "computerName": "192.168.56.XX",
+    "control": "WinRM HTTPS",
+    "status": "OK",
+    "expected": "HTTPS present; HTTP absent",
+    "observed": "HTTPS=True HTTP=False; Keys=Transport=HTTPS,Address=*",
+    "evidence": "WSMan:\\localhost\\Listener",
+    "timestamp": "2026-01-15T23:58:11.0799259+01:00"
+  },
+  {
+    "machine": "LAB-SRV-01",
+    "computerName": "192.168.56.XX",
+    "control": "WinRM hardening",
+    "status": "OK",
+    "expected": "AllowUnencrypted=False; Basic=False",
+    "observed": "AllowUnencrypted=false(False) Basic=false(False)",
+    "evidence": "WSMan:\\localhost\\Service",
+    "timestamp": "2026-01-15T23:58:11.0848157+01:00"
+  },
+  {
+    "machine": "LAB-SRV-01",
+    "computerName": "192.168.56.XX",
+    "control": "Password/Lockout",
+    "status": "OK",
+    "expected": "MinLen>=14; Lockout=10",
+    "observed": "MinLen=14 Lockout=10",
+    "evidence": "secedit /export SECURITYPOLICY",
+    "timestamp": "2026-01-15T23:58:11.0857928+01:00"
+  },
+  {
+    "machine": "LAB-SRV-01",
+    "computerName": "192.168.56.XX",
+    "control": "Audit policy",
+    "status": "OK",
+    "expected": "Logon=S+F; AccountLockout=S+F; ProcessCreation=Success; SpecialLogon=Success",
+    "observed": "Logon(Inicio de sesión) Setting='Aciertos y errores' S=True F=True; AccountLockout(Bloqueo de cuenta) Setting='Aciertos y errores' S=True F=True; ProcessCreation(Creación del proceso) Setting='Aciertos' S=True F=False; SpecialLogon(Inicio de sesión especial) Setting='Aciertos' S=True F=False",
+    "evidence": "auditpol /get /subcategory:<name>",
+    "timestamp": "2026-01-15T23:58:11.0857928+01:00"
+  },
+  {
+    "machine": "LAB-SRV-01",
+    "computerName": "192.168.56.XX",
+    "control": "EventLog size",
+    "status": "OK",
+    "expected": ">=268435456",
+    "observed": "maxSize=268435456",
+    "evidence": "wevtutil gl Security",
+    "timestamp": "2026-01-15T23:58:11.0867687+01:00"
+  },
+  {
+    "machine": "LAB-SRV-01",
+    "computerName": "192.168.56.XX",
+    "control": "RDP NLA",
+    "status": "OK",
+    "expected": "UserAuthentication=1",
+    "observed": "UserAuthentication=1",
+    "evidence": "RDP-Tcp registry",
+    "timestamp": "2026-01-15T23:58:11.0867687+01:00"
+  },
+  {
+    "machine": "LAB-SRV-01",
+    "computerName": "192.168.56.XX",
+    "control": "Firewall profiles",
+    "status": "OK",
+    "expected": "Enabled=True; Inbound=Block",
+    "observed": "OK=True",
+    "evidence": "Get-NetFirewallProfile",
+    "timestamp": "2026-01-15T23:58:11.0877450+01:00"
+  },
+  {
+    "machine": "LAB-SRV-02",
+    "computerName": "192.168.56.YY",
+    "control": "WinRM HTTPS",
+    "status": "OK",
+    "expected": "HTTPS present; HTTP absent",
+    "observed": "HTTPS=True HTTP=False; Keys=Transport=HTTPS,Address=*",
+    "evidence": "WSMan:\\localhost\\Listener",
+    "timestamp": "2026-01-15T23:58:22.9543634+01:00"
+  },
+  {
+    "machine": "LAB-SRV-02",
+    "computerName": "192.168.56.YY",
+    "control": "WinRM hardening",
+    "status": "OK",
+    "expected": "AllowUnencrypted=False; Basic=False",
+    "observed": "AllowUnencrypted=false(False) Basic=false(False)",
+    "evidence": "WSMan:\\localhost\\Service",
+    "timestamp": "2026-01-15T23:58:22.9980829+01:00"
+  },
+  {
+    "machine": "LAB-SRV-02",
+    "computerName": "192.168.56.YY",
+    "control": "Password/Lockout",
+    "status": "OK",
+    "expected": "MinLen>=14; Lockout=10",
+    "observed": "MinLen=14 Lockout=10",
+    "evidence": "secedit /export SECURITYPOLICY",
+    "timestamp": "2026-01-15T23:58:22.9980829+01:00"
+  },
+  {
+    "machine": "LAB-SRV-02",
+    "computerName": "192.168.56.YY",
+    "control": "Audit policy",
+    "status": "OK",
+    "expected": "Logon=S+F; AccountLockout=S+F; ProcessCreation=Success; SpecialLogon=Success",
+    "observed": "Logon(Inicio de sesión) Setting='Aciertos y errores' S=True F=True; AccountLockout(Bloqueo de cuenta) Setting='Aciertos y errores' S=True F=True; ProcessCreation(Creación del proceso) Setting='Aciertos' S=True F=False; SpecialLogon(Inicio de sesión especial) Setting='Aciertos' S=True F=False",
+    "evidence": "auditpol /get /subcategory:<name>",
+    "timestamp": "2026-01-15T23:58:22.9990594+01:00"
+  },
+  {
+    "machine": "LAB-SRV-02",
+    "computerName": "192.168.56.YY",
+    "control": "EventLog size",
+    "status": "OK",
+    "expected": ">=268435456",
+    "observed": "maxSize=268435456",
+    "evidence": "wevtutil gl Security",
+    "timestamp": "2026-01-15T23:58:22.9990594+01:00"
+  },
+  {
+    "machine": "LAB-SRV-02",
+    "computerName": "192.168.56.YY",
+    "control": "RDP NLA",
+    "status": "OK",
+    "expected": "UserAuthentication=1",
+    "observed": "UserAuthentication=1",
+    "evidence": "RDP-Tcp registry",
+    "timestamp": "2026-01-15T23:58:23.0000649+01:00"
+  },
+  {
+    "machine": "LAB-SRV-02",
+    "computerName": "192.168.56.YY",
+    "control": "Firewall profiles",
+    "status": "OK",
+    "expected": "Enabled=True; Inbound=Block",
+    "observed": "OK=True",
+    "evidence": "Get-NetFirewallProfile",
+    "timestamp": "2026-01-15T23:58:23.0005877+01:00"
+  }
+]

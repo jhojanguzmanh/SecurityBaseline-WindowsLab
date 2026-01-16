@@ -1,0 +1,158 @@
+[
+  {
+    "runId": "20260115-201649",
+    "generatedAt": "2026-01-15T22:45:18.3355528+01:00",
+    "compliance": {
+      "pct": 100,
+      "ok": 14,
+      "fail": 0,
+      "total": 14,
+      "machines": 2,
+      "controls": 7
+    },
+    "byMachine": [
+      {
+        "machine": "LAB-SRV-01",
+        "ok": 7,
+        "fail": 0,
+        "total": 7,
+        "pct": 100
+      },
+      {
+        "machine": "LAB-SRV-02",
+        "ok": 7,
+        "fail": 0,
+        "total": 7,
+        "pct": 100
+      }
+    ],
+    "patchSummary": {
+      "rebootPendingMachines": 0,
+      "pendingUpdatesTotal": 14,
+      "maxPatchAgeDays": 1167
+    },
+    "artifacts": {
+      "complianceCsv": "reports/_latest/compliance.csv",
+      "complianceJson": "reports/_latest/compliance.json",
+      "patchCsv": "reports/_latest/patch.csv",
+      "patchJson": "reports/_latest/patch.json"
+    }
+  },
+  {
+    "runId": "20260115-224925",
+    "generatedAt": "2026-01-15T22:50:21.4471529+01:00",
+    "compliance": {
+      "pct": 100,
+      "ok": 14,
+      "fail": 0,
+      "total": 14,
+      "machines": 2,
+      "controls": 7
+    },
+    "byMachine": [
+      {
+        "machine": "LAB-SRV-01",
+        "ok": 7,
+        "fail": 0,
+        "total": 7,
+        "pct": 100
+      },
+      {
+        "machine": "LAB-SRV-02",
+        "ok": 7,
+        "fail": 0,
+        "total": 7,
+        "pct": 100
+      }
+    ],
+    "patchSummary": {
+      "rebootPendingMachines": 0,
+      "pendingUpdatesTotal": 14,
+      "maxPatchAgeDays": 1167
+    },
+    "artifacts": {
+      "complianceCsv": "reports/_latest/compliance.csv",
+      "complianceJson": "reports/_latest/compliance.json",
+      "patchCsv": "reports/_latest/patch.csv",
+      "patchJson": "reports/_latest/patch.json"
+    }
+  },
+  {
+    "runId": "20260115-235227",
+    "generatedAt": "2026-01-15T23:53:16.6494172+01:00",
+    "compliance": {
+      "pct": 100,
+      "ok": 14,
+      "fail": 0,
+      "total": 14,
+      "machines": 2,
+      "controls": 7
+    },
+    "byMachine": [
+      {
+        "machine": "LAB-SRV-01",
+        "ok": 7,
+        "fail": 0,
+        "total": 7,
+        "pct": 100
+      },
+      {
+        "machine": "LAB-SRV-02",
+        "ok": 7,
+        "fail": 0,
+        "total": 7,
+        "pct": 100
+      }
+    ],
+    "patchSummary": {
+      "rebootPendingMachines": 0,
+      "pendingUpdatesTotal": 14,
+      "maxPatchAgeDays": 1168
+    },
+    "artifacts": {
+      "complianceCsv": "reports/_latest/compliance.csv",
+      "complianceJson": "reports/_latest/compliance.json",
+      "patchCsv": "reports/_latest/patch.csv",
+      "patchJson": "reports/_latest/patch.json"
+    }
+  },
+  {
+    "runId": "20260115-235823",
+    "generatedAt": "2026-01-15T23:59:28.6827872+01:00",
+    "compliance": {
+      "pct": 100,
+      "ok": 14,
+      "fail": 0,
+      "total": 14,
+      "machines": 2,
+      "controls": 7
+    },
+    "byMachine": [
+      {
+        "machine": "LAB-SRV-01",
+        "ok": 7,
+        "fail": 0,
+        "total": 7,
+        "pct": 100
+      },
+      {
+        "machine": "LAB-SRV-02",
+        "ok": 7,
+        "fail": 0,
+        "total": 7,
+        "pct": 100
+      }
+    ],
+    "patchSummary": {
+      "rebootPendingMachines": 0,
+      "pendingUpdatesTotal": 14,
+      "maxPatchAgeDays": 1168
+    },
+    "artifacts": {
+      "complianceCsv": "reports/_latest/compliance.csv",
+      "complianceJson": "reports/_latest/compliance.json",
+      "patchCsv": "reports/_latest/patch.csv",
+      "patchJson": "reports/_latest/patch.json"
+    }
+  }
+]

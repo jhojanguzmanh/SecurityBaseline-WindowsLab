@@ -1,0 +1,6 @@
+﻿{
+  "Password": { "MinLength": 14, "History": 24, "MaxAgeDays": 60 },
+  "Lockout":  { "Threshold": 10, "DurationMins": 15, "ResetMins": 15 },
+  "EventLogs": { "SecurityMaxBytes": 268435456 },
+  "Rdp": { "RequireNLA": true }
+}

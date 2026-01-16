@@ -1,0 +1,437 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Security Baseline & Patch Compliance - Dashboard</title>
+  <style>
+    body{font-family:Segoe UI,Arial,sans-serif;margin:24px;background:#0b0f14;color:#e6edf3}
+    .grid{display:grid;grid-template-columns:repeat(4,minmax(180px,1fr));gap:12px}
+    .card{background:#111827;border:1px solid #263041;border-radius:12px;padding:14px}
+    .kpi{font-size:28px;font-weight:700}
+    .muted{color:#9fb0c0;font-size:12px}
+    h1{margin:0 0 12px 0;font-size:20px}
+    table{width:100%;border-collapse:collapse;margin-top:12px}
+    th,td{border-bottom:1px solid #263041;padding:10px;text-align:left;font-size:13px;vertical-align:top}
+    th{color:#9fb0c0;font-weight:600}
+    .ok{color:#22c55e;font-weight:600}
+    .fail{color:#ef4444;font-weight:600}
+    .pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;border:1px solid #263041}
+    .footer{margin-top:14px;color:#9fb0c0;font-size:12px}
+    .wide{grid-column:1/-1}
+    .warn{color:#fbbf24;font-weight:600}
+    canvas{width:100%;height:160px;border:1px solid #263041;border-radius:12px;background:#0b0f14;margin-top:10px}
+    @media(max-width:900px){.grid{grid-template-columns:repeat(2,1fr)}}
+  </style>
+</head>
+<body>
+  <h1>Security Baseline & Patch Compliance (Windows Lab)</h1>
+
+  <div class="grid">
+    <div class="card">
+      <div class="muted">Compliance global</div>
+      <div class="kpi" id="kpiCompliance">-</div>
+      <div class="muted" id="kpiCounts">-</div>
+    </div>
+
+    <div class="card">
+      <div class="muted">Última ejecución</div>
+      <div class="kpi" id="kpiRun">-</div>
+      <div class="muted" id="kpiRunSrc">archivo: reports/_latest/compliance.csv</div>
+    </div>
+
+    <div class="card">
+      <div class="muted">Máquinas</div>
+      <div class="kpi" id="kpiMachines">-</div>
+      <div class="muted" id="kpiMachineList">-</div>
+    </div>
+
+    <div class="card">
+      <div class="muted">Controles</div>
+      <div class="kpi" id="kpiControls">-</div>
+      <div class="muted">baseline.json</div>
+    </div>
+
+    <!-- PATCH KPIs (opcionales) -->
+    <div class="card">
+      <div class="muted">Reboot pending</div>
+      <div class="kpi" id="kpiReboot">-</div>
+      <div class="muted">máquinas con reboot requerido</div>
+    </div>
+
+    <div class="card">
+      <div class="muted">Patch age (máx)</div>
+      <div class="kpi" id="kpiPatchAgeMax">-</div>
+      <div class="muted">días desde último parche</div>
+    </div>
+
+    <div class="card">
+      <div class="muted">Pending updates (total)</div>
+      <div class="kpi" id="kpiPendingTotal">-</div>
+      <div class="muted">IsInstalled=0 (software)</div>
+    </div>
+
+    <div class="card">
+      <div class="muted">Run ID</div>
+      <div class="kpi" id="kpiRunId">-</div>
+      <div class="muted">reports/_latest/meta.json</div>
+    </div>
+
+    <!-- HISTÓRICO -->
+    <div class="card wide">
+      <div class="muted">Histórico (tendencia por ejecución)</div>
+      <canvas id="chartCompliance" width="900" height="160"></canvas>
+      <table id="tblHistory">
+        <thead><tr><th>Run</th><th>Fecha</th><th>Compliance</th><th>OK/Total</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <div class="footer">Fuente: reports/_history/runs.json (generado por publish-latest.ps1)</div>
+    </div>
+
+    <!-- PATCH TABLE -->
+    <div class="card wide">
+      <div class="muted">Patch compliance (última ejecución)</div>
+      <table id="tblPatch">
+        <thead>
+          <tr>
+            <th>Machine</th>
+            <th>Última KB</th>
+            <th>Último parche</th>
+            <th>Edad (días)</th>
+            <th>Pending</th>
+            <th>Reboot</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+      <div class="footer">Fuente: reports/_latest/patch.csv (patch-status.ps1 + publish-latest.ps1)</div>
+    </div>
+
+    <!-- TUS TABLAS ORIGINALES -->
+    <div class="card wide">
+      <div class="muted">Resumen por máquina</div>
+      <table id="tblByMachine">
+        <thead><tr><th>Machine</th><th>OK</th><th>FAIL</th><th>Compliance</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+    <div class="card wide">
+      <div class="muted">Detalle (última ejecución)</div>
+      <table id="tblDetails">
+        <thead><tr><th>Machine</th><th>Control</th><th>Status</th><th>Expected</th><th>Observed</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+    <div class="card wide">
+      <div class="muted">Top findings (solo si hay FAIL)</div>
+      <table id="tblFindings">
+        <thead><tr><th>Control</th><th># FAIL</th><th>Máquinas afectadas</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <div class="footer">Tip: cuando baje el compliance, esta tabla te dice qué rompe.</div>
+    </div>
+  </div>
+
+<script>
+function setText(id,txt){ const el=document.getElementById(id); if(el) el.textContent = txt; }
+function unique(arr){ return [...new Set(arr)]; }
+function pct(ok,total){ return total>0 ? Math.round((ok/total)*10000)/100 : 0; }
+function badge(status){
+  const cls = (status==="OK") ? "ok":"fail";
+  return `<span class="${cls}">${status}</span>`;
+}
+function toDateStr(v){
+  if (!v) return "-";
+  const d = new Date(v);
+  return isNaN(d.getTime()) ? String(v) : d.toLocaleString();
+}
+function daysSince(v){
+  if (!v) return null;
+  const d = new Date(v);
+  if (isNaN(d.getTime())) return null;
+  const ms = Date.now() - d.getTime();
+  return Math.floor(ms / (1000*60*60*24));
+}
+
+async function loadText(path) {
+  const r = await fetch(path, {cache:"no-store"});
+  if (!r.ok) throw new Error("No puedo leer: " + path + " (" + r.status + ")");
+  return await r.text();
+}
+async function loadJSON(path) {
+  const txt = await loadText(path);
+  return JSON.parse(txt.replace(/^\uFEFF/, ""));
+}
+
+/**
+ * CSV parser robusto (soporta comas dentro de comillas).
+ * Devuelve array de objetos.
+ */
+function parseCSV(text) {
+  const clean = (text || "").replace(/^\uFEFF/,"").trim();
+  if (!clean) return [];
+  const lines = clean.split(/\r?\n/);
+  if (lines.length < 1) return [];
+
+  const parseLine = (line) => {
+    const out = [];
+    let cur = "";
+    let inQ = false;
+    for (let i=0;i<line.length;i++){
+      const ch = line[i];
+      if (ch === '"') {
+        if (inQ && line[i+1] === '"') { cur += '"'; i++; }
+        else inQ = !inQ;
+      } else if (ch === ',' && !inQ) {
+        out.push(cur);
+        cur = "";
+      } else {
+        cur += ch;
+      }
+    }
+    out.push(cur);
+    return out.map(v => v.replace(/^"|"$/g,""));
+  };
+
+  const header = parseLine(lines[0]);
+  const rows = [];
+  for (let i=1;i<lines.length;i++){
+    if (!lines[i]) continue;
+    const cols = parseLine(lines[i]);
+    const obj = {};
+    header.forEach((h,idx)=> obj[h]=cols[idx] ?? "");
+    rows.push(obj);
+  }
+  return rows;
+}
+
+async function loadCSV(path) {
+  const txt = await loadText(path);
+  return parseCSV(txt);
+}
+
+function drawLineChart(canvas, pointsPct) {
+  const ctx = canvas.getContext("2d");
+  const w = canvas.width, h = canvas.height;
+  ctx.clearRect(0,0,w,h);
+
+  // grid
+  ctx.globalAlpha = 0.35;
+  ctx.strokeStyle = "#263041";
+  for (let i=0;i<=4;i++){
+    const y = Math.round((h-20) * (i/4)) + 10;
+    ctx.beginPath(); ctx.moveTo(10,y); ctx.lineTo(w-10,y); ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+
+  if (!pointsPct || pointsPct.length < 2) return;
+
+  const minX = 0, maxX = pointsPct.length-1;
+  const minY = 0, maxY = 100;
+
+  const xScale = (x)=> 10 + (w-20) * ((x-minX)/(maxX-minX || 1));
+  const yScale = (y)=> 10 + (h-20) * (1 - ((y-minY)/(maxY-minY)));
+
+  ctx.strokeStyle = "#22c55e";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  pointsPct.forEach((p,i)=>{
+    const x = xScale(i);
+    const y = yScale(p);
+    if (i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+  });
+  ctx.stroke();
+
+  ctx.fillStyle = "#22c55e";
+  pointsPct.forEach((p,i)=>{
+    const x = xScale(i);
+    const y = yScale(p);
+    ctx.beginPath(); ctx.arc(x,y,3,0,Math.PI*2); ctx.fill();
+  });
+}
+
+(async () => {
+  // -------------------------
+  // META (si existe): runId + hora exacta
+  // -------------------------
+  let meta = null;
+  try {
+    meta = await loadJSON("../reports/_latest/meta.json");
+    if (meta?.runId) setText("kpiRunId", meta.runId);
+    if (meta?.generatedAt) {
+      setText("kpiRun", new Date(meta.generatedAt).toLocaleString());
+      setText("kpiRunSrc", "archivo: reports/_latest/meta.json");
+    }
+  } catch(e) {
+    setText("kpiRunId", "-");
+  }
+
+  // -------------------------
+  // COMPLIANCE (siempre)
+  // -------------------------
+  const rows = await loadCSV("../reports/_latest/compliance.csv");
+
+  const total = rows.length;
+  const ok = rows.filter(r=>r.status==="OK").length;
+  const fail = total - ok;
+
+  const machines = unique(rows.map(r=>r.machine).filter(Boolean));
+  const controls = unique(rows.map(r=>r.control).filter(Boolean));
+
+  setText("kpiCompliance", pct(ok,total) + "%");
+  setText("kpiCounts", `OK=${ok} / FAIL=${fail} / Total=${total}`);
+  setText("kpiMachines", machines.length);
+  setText("kpiMachineList", machines.join(", "));
+  setText("kpiControls", controls.length);
+
+  // fallback timestamp (si no hubo meta.json)
+  if (!meta?.generatedAt) {
+    const ts = rows[0]?.timestamp ?? "-";
+    setText("kpiRun", ts==="-" ? "-" : new Date(ts).toLocaleString());
+  }
+
+  // resumen por máquina
+  const byM = {};
+  rows.forEach(r=>{
+    const m = r.machine || "UNKNOWN";
+    byM[m] = byM[m] || {ok:0, fail:0};
+    if (r.status==="OK") byM[m].ok++; else byM[m].fail++;
+  });
+
+  const tbodyM = document.querySelector("#tblByMachine tbody");
+  tbodyM.innerHTML = "";
+  Object.keys(byM).sort().forEach(m=>{
+    const o = byM[m].ok, f = byM[m].fail, t = o+f;
+    tbodyM.insertAdjacentHTML("beforeend",
+      `<tr><td>${m}</td><td class="ok">${o}</td><td class="fail">${f}</td><td>${pct(o,t)}%</td></tr>`
+    );
+  });
+
+  // detalle
+  const tbodyD = document.querySelector("#tblDetails tbody");
+  tbodyD.innerHTML = "";
+  rows
+    .sort((a,b)=> (String(a.machine)+String(a.control)).localeCompare(String(b.machine)+String(b.control)))
+    .forEach(r=>{
+      tbodyD.insertAdjacentHTML("beforeend",
+        `<tr>
+          <td>${r.machine||"-"}</td>
+          <td>${r.control||"-"}</td>
+          <td>${badge(r.status||"-")}</td>
+          <td>${(r.expected||"").slice(0,120)}</td>
+          <td>${(r.observed||"").slice(0,140)}</td>
+        </tr>`
+      );
+    });
+
+  // findings
+  const failsArr = rows.filter(r=>r.status==="FAIL");
+  const map = {};
+  failsArr.forEach(r=>{
+    const c = r.control || "UNKNOWN";
+    map[c] = map[c] || {count:0, machines:new Set()};
+    map[c].count++;
+    map[c].machines.add(r.machine || "UNKNOWN");
+  });
+  const tbodyF = document.querySelector("#tblFindings tbody");
+  tbodyF.innerHTML = "";
+  const items = Object.keys(map).map(k=>({control:k,count:map[k].count,machines:[...map[k].machines]}))
+                               .sort((a,b)=>b.count-a.count);
+
+  if (items.length===0){
+    tbodyF.insertAdjacentHTML("beforeend", `<tr><td colspan="3" class="ok">Sin findings: todo OK ✅</td></tr>`);
+  } else {
+    items.forEach(it=>{
+      tbodyF.insertAdjacentHTML("beforeend",
+        `<tr><td>${it.control}</td><td class="fail">${it.count}</td><td>${it.machines.join(", ")}</td></tr>`
+      );
+    });
+  }
+
+  // -------------------------
+  // PATCH (opcional)
+  // -------------------------
+  let patch = [];
+  try { patch = await loadCSV("../reports/_latest/patch.csv"); } catch(e) { patch = []; }
+
+  const tbodyP = document.querySelector("#tblPatch tbody");
+  tbodyP.innerHTML = "";
+
+  let rebootCount = 0;
+  let pendingTotal = 0;
+  let maxAge = null;
+
+  // Si patch.csv es placeholder (solo header) -> patch será []
+  if (!patch || patch.length === 0) {
+    tbodyP.insertAdjacentHTML("beforeend",
+      `<tr><td colspan="6" class="muted">Sin datos de patch aún (ejecuta patch-status.ps1 y luego publish-latest.ps1)</td></tr>`
+    );
+    setText("kpiReboot", "-");
+    setText("kpiPendingTotal", "-");
+    setText("kpiPatchAgeMax", "-");
+  } else {
+    patch.sort((a,b)=> String(a.machine||"").localeCompare(String(b.machine||""))).forEach(r=>{
+      const rr = String(r.rebootRequired||"").toLowerCase()==="true";
+      const age = daysSince(r.lastPatchDate);
+
+      if (rr) rebootCount++;
+      const pend = parseInt(r.pendingUpdatesCount||"0",10);
+      if (!isNaN(pend)) pendingTotal += pend;
+
+      if (age !== null) maxAge = (maxAge===null) ? age : Math.max(maxAge, age);
+
+      tbodyP.insertAdjacentHTML("beforeend",
+        `<tr>
+          <td>${r.machine||"-"}</td>
+          <td>${r.lastHotfixId||"-"}</td>
+          <td>${toDateStr(r.lastPatchDate)}</td>
+          <td>${age===null ? "-" : age}</td>
+          <td>${isNaN(pend) ? "0" : pend}</td>
+          <td>${rr ? '<span class="fail">YES</span>' : '<span class="ok">NO</span>'}</td>
+        </tr>`
+      );
+    });
+
+    setText("kpiReboot", rebootCount);
+    setText("kpiPendingTotal", pendingTotal);
+    setText("kpiPatchAgeMax", (maxAge===null ? "-" : maxAge));
+  }
+
+  // -------------------------
+  // HISTÓRICO (opcional)
+  // -------------------------
+  let runs = [];
+  try { runs = await loadJSON("../reports/_history/runs.json"); } catch(e) { runs = []; }
+
+  const tbodyH = document.querySelector("#tblHistory tbody");
+  tbodyH.innerHTML = "";
+
+  if (!runs || runs.length===0) {
+    tbodyH.insertAdjacentHTML("beforeend",
+      `<tr><td colspan="4" class="muted">Sin histórico aún (publish-latest.ps1 lo genera).</td></tr>`
+    );
+    drawLineChart(document.getElementById("chartCompliance"), []);
+  } else {
+    runs = Array.isArray(runs) ? runs : [runs];
+    const last = runs.slice(-12); // últimos 12
+
+    last.forEach(r=>{
+      tbodyH.insertAdjacentHTML("beforeend",
+        `<tr>
+          <td>${r.runId||"-"}</td>
+          <td>${toDateStr(r.generatedAt)}</td>
+          <td>${(r.compliance?.pct ?? "-")}%</td>
+          <td>${(r.compliance?.ok ?? "-")}/${(r.compliance?.total ?? "-")}</td>
+        </tr>`
+      );
+    });
+
+    const pts = last.map(r => Number(r.compliance?.pct ?? 0));
+    drawLineChart(document.getElementById("chartCompliance"), pts);
+  }
+})();
+</script>
+</body>
+</html>
